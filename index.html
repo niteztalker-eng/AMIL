@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Android Simulator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body, html {
+            width: 100%;
+            height: 100%;
+            background-color: #111111;
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        /* Header bar for configuration */
+        .connection-bar {
+            background: #222;
+            width: 100%;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            border-bottom: 1px solid #444;
+        }
+        input {
+            padding: 5px 10px;
+            border-radius: 4px;
+            border: 1px solid #555;
+            background: #000;
+            width: 300px;
+            color: #fff;
+        }
+        button {
+            padding: 5px 15px;
+            border-radius: 4px;
+            border: none;
+            background: #3d5afe;
+            color: white;
+            cursor: pointer;
+        }
+        .simulator-container {
+            flex-grow: 1;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .status-indicator {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #aaa;
+        }
+        iframe {
+            width: 360px; /* Standard phone width */
+            height: 740px; /* Standard phone height */
+            max-width: 95vw;
+            max-height: 85vh;
+            border: 4px solid #333;
+            background-color: #000000;
+            box-shadow: 0 0 30px rgba(0,0,0,0.8);
+            border-radius: 36px; /* Mimics phone corners */
+        }
+        .instructions {
+            max-width: 600px;
+            margin: 20px;
+            padding: 15px;
+            background: #222;
+            border-radius: 8px;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+        code {
+            background: #000;
+            padding: 2px 5px;
+            border-radius: 3px;
+            color: #ffab40;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="connection-bar">
+        <label for="hostIp">Server Address:</label>
+        <input type="text" id="hostIp" placeholder="IP address or Tunnel URL">
+        <button onclick="connect()">Connect</button>
+    </div>
+    
+    <div id="status" class="status-indicator">Enter the server address to start the stream.</div>
+
+    <div class="simulator-container">
+        <iframe id="emulator-frame" src="about:blank" allow="autoplay; encrypted-media"></iframe>
+    </div>
+
+    <div class="instructions">
+        <strong>How to host:</strong><br>
+        1. On your Windows PC, start the emulator with gRPC enabled: <br>
+        <code>emulator -avd YOUR_DEVICE_NAME -grpc 8554</code><br>
+        2. Use a tunnel (like Ngrok) to expose port 8554 to the web.<br>
+        3. Share your <code>index.html</code> and the public URL with others.
+    </div>
+
+    <script>
+        // Auto-fill the IP if they opened it via the network
+        window.onload = function() {
+            const currentHost = window.location.hostname;
+            if (currentHost !== 'localhost' && currentHost !== '127.0.0.1') {
+                document.getElementById('hostIp').value = currentHost;
+            }
+        };
+
+        function connect() {
+            const input = document.getElementById('hostIp').value.trim();
+            const status = document.getElementById('status');
+            let targetUrl = input;
+
+            if (!targetUrl) {
+                status.innerText = "Error: Please enter a valid address.";
+                return;
+            }
+
+            // If user just entered an IP like 192.168.1.5, format it properly
+            if (!targetUrl.startsWith('http')) {
+                targetUrl = 'http://' + targetUrl;
+            }
+
+            // Append default emulator port if it's just an IP/Domain without a port
+            if (!targetUrl.includes(':', 6)) { // skip the http:// colon
+                targetUrl += ':8554';
+            }
+
+            status.innerText = "Connecting to: " + targetUrl;
+            document.getElementById('emulator-frame').src = targetUrl;
+        }
+    </script>
+</body>
+</html>
